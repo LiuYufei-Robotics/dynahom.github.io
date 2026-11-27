@@ -15,18 +15,13 @@ Open http://localhost:8000.
 ## Edit
 
 - `index.html`: project title, summary, sections, and embedded styles.
-- `materials/`: project images and future demonstration videos.
+- `materials/`: project figures and the video poster.
+- `demo/submit_video.mp4`: the demonstration video, with its original video/audio streams and MP4 metadata moved to the beginning for streaming playback.
 - Paper and code links are omitted until resources are available.
 - The title wording and abstract body follow the latest Overleaf cloud paper (`main.tex` and `sec/0_abstract.tex`). The page heading omits the colon after DynaHOM, and its abstract omits the paper's final project-page link. No author line is displayed.
 - Current paper figures: `materials/pipeline_v2.jpg` (framework overview exported from the compiled Overleaf paper, including native text corrections), `materials/real_robot.jpg` (six real-world tasks), and `materials/set_up.jpg` (hardware setup). Each figure opens at full resolution when clicked.
 
-For a video, add its file under `materials/` and replace the demonstration notice with:
-
-```html
-<video controls muted loop playsinline preload="metadata" style="width:100%;border-radius:8px">
-  <source src="materials/demo.mp4" type="video/mp4">
-</video>
-```
+The Demonstrations section embeds the video with playback controls and inline playback on mobile. It loads metadata and displays a poster before playback.
 
 ## GitHub Pages
 

@@ -33,9 +33,7 @@
     img { display: block; width: 100%; height: auto; }
     figcaption { max-width: 850px; margin: 18px auto 0; text-align: center; font-size: 17px; color: var(--muted); }
     .setup { max-width: 800px; }
-    .notice { padding: 48px 24px; border: 1px solid var(--line); border-radius: 8px; background: #f8fafc; text-align: center; }
-    .notice p { margin: 0; color: var(--muted); }
-    .notice p:first-child { margin-bottom: 6px; color: var(--ink); font-size: 22px; }
+    .demo-video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; border-radius: 8px; background: #000; }
     footer { width: min(100% - 48px, 1000px); margin: 64px auto 0; padding: 22px 0 30px; border-top: 1px solid var(--line); color: var(--muted); text-align: center; font-size: 16px; }
     @media (max-width: 640px) {
       .hero { padding: 52px 20px 40px; }
@@ -64,7 +62,7 @@
   <main id="main">
     <section class="section abstract" id="abstract" aria-labelledby="abstract-title">
       <h2 id="abstract-title">Abstract</h2>
-      <p>Grasping and placing a moving object requires anticipation before contact and control of object motion afterward. Variations in object shape and hand mechanism complicate the transition from interception to transport and reorientation. We present DynaHOM, an object-centric reinforcement learning (RL) framework for dynamic grasping, planning, and execution. Object geometry and motion guide grasp acquisition, while object-goal errors guide subsequent manipulation. A language-conditioned RGB-D perception front end tracks the target. Once a grasp is established, a vision-language model generates object-space bounding-box waypoints that the RL policy tracks through feedback control. We instantiate this formulation with separately trained policies for a Franka Emika Panda arm and a Unitree G1-D humanoid. Franka simulations assess motion cues and training-target generation. Across six real-world G1-D tasks spanning constant-speed conveyor placement and nonuniformly moving everyday objects, mean grasp/lift and object-goal tracking success rates are 75.00% and 61.67%, respectively.</p>
+      <p>Grasping and placing a moving object requires anticipation before contact and control of object motion afterward. Variations in object shape and hand mechanism complicate the transition from interception to transport and reorientation. We present DynaHOM, an object-centric reinforcement learning (RL) framework for dynamic grasping, planning, and execution. Object geometry and motion guide grasp acquisition, while object-goal errors guide subsequent manipulation. A language-conditioned RGB-D perception front end tracks the target. Once a grasp is established, a vision-language model generates object-space bounding-box waypoints that the RL policy tracks through feedback control. We use the same object-space formulation with separate policies for a parallel-jaw Franka and a Unitree G1-D with three-fingered dexterous hands. With task-provided target identities and simulator object states, DynaHOM achieves 51.44% mean success across nine simulation categories. Masking object velocity inputs or removing intermediate training targets reduces mean success by 15.44 % and 12.11 %, respectively. On six real-world G1-D tasks spanning regular parcels and an irregular cabbage, it achieves 75% grasp/lift and 62% tracking, carrying the grasp from interception to placement.</p>
     </section>
     <section class="section" id="overview" aria-labelledby="overview-title">
       <h2 id="overview-title">Framework Overview</h2>
@@ -95,10 +93,10 @@
     </section>
     <section class="section" id="demonstrations" aria-labelledby="demonstrations-title">
       <h2 id="demonstrations-title">Demonstrations</h2>
-      <div class="notice">
-        <p>Videos coming soon</p>
-        <p>Dynamic grasping, object manipulation, and conveyor-belt sorting.</p>
-      </div>
+      <video class="demo-video" controls playsinline preload="metadata" poster="materials/submit_video_poster.jpg" width="1920" height="1080" aria-label="DynaHOM demonstration video">
+        <source src="demo/submit_video.mp4" type="video/mp4">
+        Your browser does not support embedded video. <a href="demo/submit_video.mp4">Watch the DynaHOM demonstration video.</a>
+      </video>
     </section>
   </main>
   <footer>DynaHOM · Research project page</footer>
