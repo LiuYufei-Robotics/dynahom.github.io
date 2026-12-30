@@ -1,0 +1,70 @@
+import load from './vendor/mujoco.js';
+import * as ort from './vendor/ort.wasm.min.mjs';
+import { Controller } from './controller.js';
+
+async function get(name) {
+  const r = await fetch(new URL(name, import.meta.url));
+  if (!r.ok) throw Error(name + ' failed to load (' + r.status + ')');
+  return r;
+}
+export async function loadEngine() {
+  ort.env.wasm.numThreads = 1;
+  ort.env.wasm.proxy = false;
+  ort.env.wasm.wasmPaths = new URL('./vendor/', import.meta.url).href;
+  const [mj, c, xml, archive, session] = await Promise.all([
+    load(),
+    get('control.json').then((r) => r.json()),
+    get('scene.xml').then((r) => r.text()),
+    get('robot.bin.gz').then(async (r) => {
+      const bytes = new Uint8Array(await r.arrayBuffer());
+      if (bytes[0] !== 31 || bytes[1] !== 139) return bytes;
+      const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
+      return new Uint8Array(await new Response(stream).arrayBuffer());
+    }),
+    ort.InferenceSession.create(new URL('actor.onnx', import.meta.url).href, {
+      executionProviders: ['wasm'],
+    }),
+  ]);
+  mj.FS.mkdir('/meshes');
+  let offset = 0;
+  for (const [path, count] of c.files) {
+    mj.FS.writeFile('/' + path, archive.subarray(offset, offset + count));
+    offset += count;
+  }
+  if (offset !== archive.length) throw Error('Unexpected mesh archive length');
+  mj.FS.writeFile('/scene.xml', xml);
+  const m = mj.MjModel.mj_loadXML('/scene.xml'),
+    d = new mj.MjData(m);
+  for (const [path] of c.files) mj.FS.unlink('/' + path);
+  if (m.nq !== 38 || m.nu !== 30 || mj.mj_versionString() !== '4.2.0')
+    throw Error('Unexpected G1-D model or physics version');
+  async function actor(obs) {
+    const input = new ort.Tensor('float32', obs, [obs.length / 149, 149]);
+    const { action } = await session.run({ obs: input });
+    const result = action.data;
+    input.dispose();
+    action.dispose();
+    return result;
+  }
+  const ctl = new Controller(mj, m, d, c);
+  return { mj, m, d, c, ctl, actor };
+}
+
+export function meshData(m, c) {
+  const meshes = [];
+  for (let i = 0; i < m.ngeom; i++) {
+    const id = m.geom_dataid[i];
+    if (id < 0 || m.geom_group[i] !== 1) continue;
+    const v = 3 * m.mesh_vertadr[id],
+      f = 3 * m.mesh_faceadr[id];
+    meshes.push({
+      geom: i,
+      name: c.ids[i],
+      origin: Array.from(m.geom_pos.subarray(3 * i, 3 * i + 3)),
+      orientation: Array.from(m.geom_quat.subarray(4 * i, 4 * i + 4)),
+      vertices: new Float32Array(m.mesh_vert.subarray(v, v + 3 * m.mesh_vertnum[id])),
+      faces: new Uint32Array(m.mesh_face.subarray(f, f + 3 * m.mesh_facenum[id])),
+    });
+  }
+  return meshes;
+}

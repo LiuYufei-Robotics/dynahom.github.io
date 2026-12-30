@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <link rel="icon" href="data:,">
+  <title>DynaHOM · Interactive G1-D</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <a class="brand" href="../index.html">DynaHOM</a><span>Interactive demo</span>
+    <span class="robot">G1-D <span aria-hidden="true">/</span> Dex3</span>
+  </header>
+  <main>
+    <section class="simulation" aria-label="Live robot simulation">
+      <div class="viewport" id="viewport" tabindex="0" aria-label="Front view of the simulation. Focus here for keyboard controls." aria-describedby="shortcuts">
+        <img id="frame" alt="Front view of the simulated G1-D, its three-finger hand and the box on the tabletop" hidden>
+        <div class="placeholder" id="placeholder">
+          <strong>Loading G1-D and Dex3</strong>
+          <p id="connection">Preparing MuJoCo and the policy in your browser…</p>
+        </div>
+        <canvas id="scene" aria-label="Interactive MuJoCo simulation. Drag to orbit and scroll to zoom." hidden></canvas>
+        <div class="view-label">G1-D / Dex3 · MuJoCo</div>
+        <div id="camera" hidden><button id="home-view" title="Restore camera">Front</button><button id="close-view" title="Focus on the parcel">Close-up</button></div>
+      </div>
+      <div class="toolbar">
+        <span class="legend" id="legend"><i class="swatch"></i> Target</span>
+        <button id="axes" aria-pressed="false" title="Show or hide local pose axes (X)" disabled>Pose axes <kbd>X</kbd></button>
+        <button id="pause" disabled><span id="pause-label">Pause</span> <kbd>Space</kbd></button>
+        <button id="reset" title="Sample a new initial state (Backspace)" disabled>Reset <kbd>⌫</kbd></button>
+      </div>
+    </section>
+    <aside aria-label="Pose controls">
+      <h1>Conveyor pick &amp; place</h1>
+      <div class="status" role="status">
+        <strong id="phase">Connecting</strong><p id="message">Loading the scene and policy…</p>
+      </div>
+      <section id="conveyor" aria-label="Conveyor controls">
+        <div class="speed-row">
+          <span id="speed-heading">Belt speed</span>
+          <div role="group" aria-labelledby="speed-heading">
+            <button data-speed="stage4" aria-pressed="true" title="Sample speed and robot pose from Isaac Lab Stage 4">Stage 4</button>
+            <button data-speed="0" title="Restart with a stationary belt" disabled>Off</button>
+            <button data-speed="70" title="Restart at 70 mm/s" disabled>70</button>
+            <button data-speed="120" title="Restart at 120 mm/s" disabled>120</button>
+          </div>
+        </div>
+        <div class="episode"><span id="reset-source">Isaac Lab reset</span><select id="start-id" aria-label="Isaac Lab reset number" disabled></select><strong id="speed-value">— mm/s</strong></div>
+        <label><input type="checkbox" id="automatic" checked disabled>Auto-place in the side tray</label>
+      </section>
+      <h2 id="subject">Target pose</h2>
+      <div class="actions">
+        <button id="next" class="primary" disabled>Next random target <kbd>R</kbd></button>
+        <button id="start" class="primary" hidden disabled><span id="start-label">Start grasp</span> <kbd>Enter</kbd></button>
+        <button id="randomize_object" hidden disabled>New start pose <kbd>R</kbd></button>
+        <button id="setup" title="Choose the starting position and orientation" disabled>Set up parcel</button>
+      </div>
+      <div class="pose-inputs">
+        <section aria-labelledby="move-title">
+          <h3 id="move-title">Move <small>3 cm</small></h3>
+          <div id="move"></div>
+        </section>
+        <section aria-labelledby="rotate-title">
+          <h3 id="rotate-title">Rotate</h3>
+          <div id="rotate"></div>
+        </section>
+      </div>
+      <details id="shortcuts">
+        <summary>Keyboard controls</summary>
+        <p>Drag to orbit, scroll to zoom. Click the view to use the keys.</p>
+        <dl>
+          <div><dt>Parcel position</dt><dd>W A S D</dd></div>
+          <div><dt>Target height &amp; side</dt><dd>Arrow keys</dd></div>
+          <div><dt>Target depth</dt><dd>[ &nbsp; ]</dd></div>
+          <div><dt>Turn around vertical</dt><dd>Q / E</dd></div>
+          <div><dt>Random pose</dt><dd>R</dd></div>
+          <div><dt>Start grasp</dt><dd>Enter</dd></div>
+          <div><dt>Pose axes (X red, Y green, Z blue)</dt><dd>X</dd></div>
+          <div><dt>Pause / reset</dt><dd>Space / ⌫</dd></div>
+        </dl>
+      </details>
+    </aside>
+    <dl class="metrics" aria-label="Live measurements">
+      <div><dt>Grasp</dt><dd id="grasp">—</dd></div>
+      <div><dt>Targets</dt><dd id="count">—</dd></div>
+      <div><dt>Position error</dt><dd id="error">—</dd></div>
+      <div><dt>Angle error</dt><dd id="angle">—</dd></div>
+      <div><dt>Lift above belt</dt><dd id="lift">—</dd></div>
+    </dl>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>

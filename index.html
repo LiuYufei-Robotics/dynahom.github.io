@@ -6,45 +6,91 @@
   <meta name="description" content="DynaHOM — An Object-Centric Reinforcement Learning Framework for Dynamic Object Manipulation">
   <meta name="referrer" content="no-referrer">
   <meta name="color-scheme" content="light">
+  <link rel="icon" href="data:,">
   <title>DynaHOM — An Object-Centric Reinforcement Learning Framework for Dynamic Object Manipulation</title>
   <style>
-    :root { --ink: #18202b; --muted: #586575; --line: #e2e7ed; --blue: #4672c4; }
+    :root { --ink: #18202b; --muted: #586575; --line: #e2e7ed; --blue: #4672c4; --accent: #2e579e; --sans: "Segoe UI", system-ui, sans-serif; }
     * { box-sizing: border-box; }
-    html { scroll-behavior: smooth; scroll-padding-top: 28px; }
+    html { scroll-behavior: smooth; }
     body { margin: 0; background: #fff; color: var(--ink); font-family: "Times New Roman", Times, serif; font-size: 18px; line-height: 1.75; }
     a { color: var(--blue); text-underline-offset: 4px; }
-    a:focus-visible { outline: 3px solid var(--blue); outline-offset: 5px; }
-    .skip { position: absolute; left: 16px; top: -100px; padding: 8px 16px; background: #fff; z-index: 2; }
+    :focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
+    .skip { position: absolute; left: 16px; top: -100px; padding: 8px 16px; background: #fff; z-index: 3; }
     .skip:focus { top: 10px; }
-    .hero { padding: 78px 24px 58px; text-align: center; background: #f3f5f8; border-bottom: 1px solid var(--line); }
+    .hero { padding: 54px 24px 46px; text-align: center; background: #f5f7fa; border-bottom: 1px solid var(--line); }
     h1 { margin: 0; font-size: clamp(56px, 10vw, 96px); font-weight: 700; letter-spacing: -.06em; line-height: 1.12; }
     .dyna { color: #b48600; }
     .hom { color: var(--blue); }
     .subtitle { display: block; max-width: 900px; margin: 22px auto 0; font-size: clamp(25px, 4vw, 36px); font-weight: 500; letter-spacing: -.025em; line-height: 1.35; text-wrap: balance; }
-    .resources { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 24px; }
-    .resource { display: inline-block; padding: 7px 20px; border: 1px solid #cbd4e1; border-radius: 24px; text-decoration: none; font-size: 16px; line-height: 1.5; }
+    .resources { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 26px; }
+    .resource { display: inline-flex; align-items: center; gap: 9px; padding: 10px 19px; border: 1px solid #cbd4e1; border-radius: 24px; text-decoration: none; font: 600 14px/1.5 var(--sans); color: var(--accent); }
     a.resource { background: #fff; }
     a.resource:hover { background: #e9eef6; }
-    .section { width: min(100% - 48px, 1000px); margin-inline: auto; padding: 58px 0 0; }
-    .section h2 { margin: 0 0 24px; text-align: center; font-size: 36px; line-height: 1.2; }
+    .paper { width: min(100% - 64px, 1520px); margin: auto; display: grid; grid-template-columns: clamp(196px, 15vw, 218px) minmax(0, 1000px); column-gap: clamp(28px, 3vw, 46px); align-items: start; }
+    main { min-width: 0; }
+    .toc { position: sticky; top: 48px; margin-top: 62px; max-height: calc(100dvh - 72px); overflow-y: auto; z-index: 2; font: 14px/1.45 var(--sans); color: var(--muted); }
+    .toc-label { margin: 0 0 15px 17px; font-size: 11px; font-weight: 650; text-transform: uppercase; letter-spacing: .16em; }
+    .toc-toggle { display: none; }
+    .toc ol { margin: 0; list-style: none; padding: 0; border-left: 1px solid #dae0ea; counter-reset: section; }
+    .toc li { counter-increment: section; }
+    .toc a { display: flex; align-items: baseline; gap: 11px; padding: 12px 2px 12px 14px; margin-left: -1px; color: var(--muted); text-decoration: none; border-left: 3px solid transparent; font-weight: 500; }
+    .toc a::before { content: counter(section, decimal-leading-zero); font-size: 11px; font-variant-numeric: tabular-nums; color: #68798f; }
+    .toc a:hover { color: var(--accent); border-left-color: #b1c5e6; }
+    .toc a[aria-current="location"] { color: var(--accent); border-left-color: var(--blue); font-weight: 650; }
+    .toc a[aria-current="location"]::before { color: inherit; }
+    .toc :focus-visible { outline-offset: -2px; }
+    .section { margin-inline: auto; padding: 56px 0 0; }
+    .section h2 { margin: 0 0 24px; text-align: center; font-size: clamp(30px, 2.65vw, 38px); line-height: 1.2; letter-spacing: -.02em; text-wrap: balance; }
     .abstract { max-width: 800px; }
     .abstract p { margin: 0; color: #363636; font-size: 20px; line-height: 1.75; text-align: justify; }
     figure { margin: 0; }
     img { display: block; width: 100%; height: auto; }
     figcaption { max-width: 850px; margin: 18px auto 0; text-align: center; font-size: 17px; color: var(--muted); }
-    .setup { max-width: 800px; }
     .demo-video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; border-radius: 8px; background: #000; }
     footer { width: min(100% - 48px, 1000px); margin: 64px auto 0; padding: 22px 0 30px; border-top: 1px solid var(--line); color: var(--muted); text-align: center; font-size: 16px; }
+    @media (max-width: 1000px) {
+      html { scroll-padding-top: 53px; }
+      .paper { display: block; width: 100%; }
+      main { width: calc(100% - 48px); margin: auto; }
+      .toc { position: static; margin-top: 0; background: white; border-bottom: 1px solid var(--line); }
+      .toc-label { display: none; }
+      .toc.enhanced { position: sticky; top: 0; overflow: visible; max-height: none; }
+      .toc.enhanced .toc-toggle { display: flex; width: 100%; padding: 0 22px; height: 52px; align-items: center; gap: 12px; font: 600 14px/1.3 var(--sans); color: var(--ink); background: white; border: none; cursor: pointer; }
+      .toc-toggle .current-section { flex: 1; text-align: right; color: var(--accent); font-weight: 500; }
+      .toc-toggle[aria-expanded="true"] .chevron { transform: rotate(180deg); }
+      .toc ol { margin: 0; padding: 6px 20px 12px; border: none; }
+      .toc.enhanced ol { position: absolute; inset: 100% 0 auto; max-height: calc(100dvh - 58px); overflow-y: auto; background: #fff; box-shadow: 0 12px 16px #162f5012; border-bottom: 1px solid var(--line); }
+      .toc.enhanced .toc-toggle[aria-expanded="false"] + ol { display: none; }
+      .toc a { padding-left: 12px; }
+    }
     @media (max-width: 640px) {
       .hero { padding: 52px 20px 40px; }
       .subtitle { margin-top: 16px; }
-      .section { width: calc(100% - 32px); padding-top: 42px; }
+      .resources { gap: 8px; }
+      .resource { padding: 10px 14px; }
+      .toc.enhanced .toc-toggle { padding-inline: 16px; gap: 8px; font-size: 13px; }
+      main { width: calc(100% - 32px); }
+      .section { padding-top: 38px; }
       .section h2 { font-size: 30px; margin-bottom: 20px; }
       .abstract p { font-size: 18px; text-align: left; }
       figcaption { font-size: 16px; }
       footer { margin-top: 44px; }
     }
+    @media (max-width: 350px) {
+      .resources { gap: 6px; }
+      .resource { padding-inline: 12px; font-size: 13px; }
+    }
     @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+    a.primary { background:#315caa; color:#fff; border-color:#315caa; }
+    a.primary:hover { background:#244880; }
+    .interactive h2 { margin-bottom:8px; }
+    .intro { text-align:center; color:var(--muted); font-size:18px; margin:0 auto 22px; line-height:1.5; text-wrap:balance; }
+    .intro a { display:inline-block; margin-left:8px; color:#315caa; }
+    .demo-frame { display:block; width:100%; height:610px; border:0; }
+    @media (max-width:1100px) {
+      .demo-frame { height:1060px; }
+      .intro a { display:block; margin:6px auto 0; width:fit-content; }
+    }
   </style>
 </head>
 <body>
@@ -53,52 +99,141 @@
     <h1><em><span class="dyna">Dyna</span><span class="hom">HOM</span></em>
       <span class="subtitle">An Object-Centric Reinforcement Learning Framework for Dynamic Object Manipulation</span>
     </h1>
-    <nav class="resources" aria-label="Project resources">
-      <a class="resource" href="#overview">Overview</a>
-      <a class="resource" href="#real-world">Real World</a>
-      <a class="resource" href="#demonstrations">Demonstrations</a>
-    </nav>
+    <div class="resources">
+      <a class="resource" href="#demonstrations">
+        <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M3 1.8v12.4L14 8Z"/></svg>
+        Watch video
+      </a>
+      <a class="resource primary" href="#interactive">Try the demo
+        <svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h12M9 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </a>
+    </div>
   </header>
+  <div class="paper">
+  <nav class="toc" aria-label="Table of contents">
+    <p class="toc-label">Contents</p>
+    <button class="toc-toggle" type="button" aria-expanded="false" aria-controls="chapter-links">
+      <svg width="17" height="17" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M1 4h2m3 0h11M1 9h2m3 0h11M1 14h2m3 0h11"/></svg>
+      Contents
+      <span class="current-section">Abstract</span>
+      <svg class="chevron" width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
+    </button>
+    <ol id="chapter-links">
+      <li><a href="#abstract">Abstract</a></li>
+      <li><a href="#demonstrations">DynaHOM in Action</a></li>
+      <li><a href="#interactive">Interactive Demo</a></li>
+      <li><a href="#overview">Object-Centric Control</a></li>
+      <li><a href="#real-world">Real-World Tasks</a></li>
+    </ol>
+  </nav>
   <main id="main">
     <section class="section abstract" id="abstract" aria-labelledby="abstract-title">
       <h2 id="abstract-title">Abstract</h2>
       <p>Grasping and placing a moving object requires anticipation before contact and control of object motion afterward. Variations in object shape and hand mechanism complicate the transition from interception to transport and reorientation. We present DynaHOM, an object-centric reinforcement learning (RL) framework for dynamic grasping, planning, and execution. Object geometry and motion guide grasp acquisition, while object-goal errors guide subsequent manipulation. A language-conditioned RGB-D perception front end tracks the target. Once a grasp is established, a vision-language model generates object-space bounding-box waypoints that the RL policy tracks through feedback control. We use the same object-space formulation with separate policies for a parallel-jaw Franka and a Unitree G1-D with three-fingered dexterous hands. With task-provided target identities and simulator object states, DynaHOM achieves 51.44% mean success across nine simulation categories. Masking object velocity inputs or removing intermediate training targets reduces mean success by 15.44 % and 12.11 %, respectively. On six real-world G1-D tasks spanning regular parcels and an irregular cabbage, it achieves 75% grasp/lift and 62% tracking, carrying the grasp from interception to placement.</p>
     </section>
+    <section class="section" id="demonstrations" aria-labelledby="demonstrations-title">
+      <h2 id="demonstrations-title">DynaHOM in Action</h2>
+      <video class="demo-video" controls playsinline preload="none" poster="materials/submit_video_poster.jpg" width="1920" height="1080" aria-label="DynaHOM project video">
+        <source src="demo/submit_video.mp4" type="video/mp4">
+        Your browser does not support embedded video. <a href="demo/submit_video.mp4">Watch the DynaHOM project video.</a>
+      </video>
+    </section>
+    <section class="section interactive" id="interactive" aria-labelledby="interactive-heading">
+      <h2 id="interactive-heading">Interactive Demo</h2>
+      <p class="intro"><span id="demo-intro">Watch G1-D intercept a moving parcel. Reset samples a new robot pose and parcel from Isaac Lab. Choose Stage 4 for variable speed or 70 / 120 mm/s for a fixed speed.</span>
+        <a href="demo/index.html" target="_blank" rel="noopener">Open in new tab ↗</a>
+      </p>
+      <iframe class="demo-frame" id="demo-frame" title="G1-D Dex3 conveyor pick and place in MuJoCo"
+              src="demo/index.html" loading="lazy" allowfullscreen></iframe>
+    </section>
+    <script>
+      const demoFrame = document.getElementById('demo-frame');
+      if (new URLSearchParams(location.search).get('engine') === 'isaac') {
+        document.getElementById('demo-intro').textContent = 'Run tabletop manipulation with the Isaac Lab server.';
+        demoFrame.src = 'demo/index.html?engine=isaac';
+        document.querySelector('#interactive a').href = demoFrame.src;
+      }
+      window.addEventListener('message', event => {
+        if (event.source !== demoFrame.contentWindow || event.data?.type !== 'dynahom-demo-height') return;
+        if (location.protocol !== 'file:' && event.origin !== location.origin) return;
+        const height = event.data.height;
+        if (Number.isFinite(height) && height > 0 && height < 3000) {
+          demoFrame.style.height = Math.ceil(height) + 'px';
+        }
+      });
+    </script>
     <section class="section" id="overview" aria-labelledby="overview-title">
-      <h2 id="overview-title">Framework Overview</h2>
+      <h2 id="overview-title">Object-Centric Control for Dynamic Manipulation</h2>
       <figure>
         <a href="materials/pipeline_v2.jpg" target="_blank" rel="noopener" aria-label="Open the framework overview at full resolution">
-          <img src="materials/pipeline_v2.jpg" alt="DynaHOM overview showing object-centric reinforcement learning, perception and VLM waypoint planning, and unimanual and bimanual dynamic manipulation." width="4142" height="1575" decoding="async">
+          <img loading="lazy" src="materials/pipeline_v2.jpg" alt="DynaHOM overview showing object-centric reinforcement learning, perception and VLM waypoint planning, and unimanual and bimanual dynamic manipulation." width="4142" height="1575" decoding="async">
         </a>
-        <figcaption>Overview of DynaHOM. Object-centric policy training combines robot proprioception, object geometry and motion, and goal errors. Perception and VLM waypoint planning guide RL execution, with unimanual and bimanual manipulation in the real world.</figcaption>
+        <figcaption>Before contact, the policy uses the object's geometry and motion to guide the grasp. After contact, it tracks a sequence of target poses generated by a vision-language model.</figcaption>
       </figure>
     </section>
     <section class="section" id="real-world" aria-labelledby="real-world-title">
-      <h2 id="real-world-title">Real-World Evaluation</h2>
+      <h2 id="real-world-title">Real-World Manipulation with the G1-D</h2>
       <figure>
         <a href="materials/real_robot.jpg" target="_blank" rel="noopener" aria-label="Open the six real-world tasks at full resolution">
           <img src="materials/real_robot.jpg" alt="Six real-world DynaHOM tasks: unimanual, bimanual, and adaptive conveyor parcel placement; placing a rolling can upright on a shelf; placing a cabbage in a bowl; and placing a plastic bottle in a basket." width="7844" height="6427" loading="lazy" decoding="async">
         </a>
-        <figcaption>Real-world evaluation of DynaHOM on six tasks. (a)–(c) show industrial conveyor-belt parcel placement at constant speeds: 70 mm/s in (a, b) and 120 mm/s in (c). (d)–(f) show everyday dynamic manipulation of objects moving at varying speeds. Each row shows execution from left to right; red annotations indicate object speeds and motion directions.</figcaption>
+        <figcaption>The G1-D picks parcels from a conveyor moving at 70 mm/s (a, b) or 120 mm/s (c). In (d)–(f), it handles a rolling can, a cabbage, and a plastic bottle. Each row shows the task from left to right. Red annotations indicate object speed and direction.</figcaption>
       </figure>
-    </section>
-    <section class="section setup" id="setup" aria-labelledby="setup-title">
-      <h2 id="setup-title">Real-World Setup</h2>
-      <figure>
-        <a href="materials/set_up.jpg" target="_blank" rel="noopener" aria-label="Open the experimental setup at full resolution">
-          <img src="materials/set_up.jpg" alt="The real-world hardware setup: a Unitree G1-D with Dex3-1 hands, an Orbbec Astra Pro Plus RGB-D camera, manipulated objects, and placement target objects." width="2031" height="1681" loading="lazy" decoding="async">
-        </a>
-        <figcaption>Real-world hardware setup and object set, including manipulated objects and target objects for placement.</figcaption>
-      </figure>
-    </section>
-    <section class="section" id="demonstrations" aria-labelledby="demonstrations-title">
-      <h2 id="demonstrations-title">Demonstrations</h2>
-      <video class="demo-video" controls playsinline preload="metadata" poster="materials/submit_video_poster.jpg" width="1920" height="1080" aria-label="DynaHOM demonstration video">
-        <source src="demo/submit_video.mp4" type="video/mp4">
-        Your browser does not support embedded video. <a href="demo/submit_video.mp4">Watch the DynaHOM demonstration video.</a>
-      </video>
     </section>
   </main>
+  </div>
   <footer>DynaHOM · Research project page</footer>
+  <script>
+    const toc = document.querySelector('.toc');
+    const toggle = toc.querySelector('.toc-toggle');
+    const current = toggle.querySelector('.current-section');
+    const chapters = Array.from(toc.querySelectorAll('a'), anchor => ({
+      anchor,
+      section: document.getElementById(anchor.hash.slice(1))
+    }));
+    let selected;
+    function updateChapter() {
+      const atEnd = window.scrollY + innerHeight >= document.documentElement.scrollHeight - 2;
+      const marker = Math.max(100, Math.min(220, innerHeight * .25));
+      let active = chapters[0];
+      for (const chapter of chapters) {
+        if (chapter.section.getBoundingClientRect().top > marker) break;
+        active = chapter;
+      }
+      if (atEnd) active = chapters[chapters.length - 1];
+      if (selected === active) return;
+      selected?.anchor.removeAttribute('aria-current');
+      selected = active;
+      selected.anchor.setAttribute('aria-current', 'location');
+      current.textContent = selected.anchor.textContent;
+    }
+
+    function closeContents() {
+      toggle.setAttribute('aria-expanded', 'false');
+    }
+    toggle.addEventListener('click', () => {
+      toggle.setAttribute('aria-expanded', String(toggle.getAttribute('aria-expanded') !== 'true'));
+    });
+    toc.addEventListener('click', event => {
+      if (event.target.closest('a')) closeContents();
+    });
+    toc.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && toggle.getAttribute('aria-expanded') === 'true') {
+        closeContents();
+        toggle.focus();
+      }
+    });
+    document.addEventListener('pointerdown', event => {
+      if (!toc.contains(event.target)) closeContents();
+    });
+    toc.addEventListener('focusout', event => {
+      if (!toc.contains(event.relatedTarget)) closeContents();
+    });
+    toc.classList.add('enhanced');
+    window.addEventListener('scroll', updateChapter, {passive: true});
+    window.addEventListener('resize', updateChapter);
+    new ResizeObserver(updateChapter).observe(document.getElementById('main'));
+    updateChapter();
+  </script>
 </body>
 </html>
