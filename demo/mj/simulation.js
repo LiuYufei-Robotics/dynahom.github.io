@@ -8,7 +8,8 @@ let engine,
   messageUntil = 0,
   axes = false,
   hidden = true;
-const mode = new URL(self.location.href).searchParams.get('scene') || 'single';
+const params = new URLSearchParams(self.demoBundle?.search ?? self.location.search);
+const mode = params.get('scene') || 'single';
 const queue = [];
 const random = (lo, hi) => lo + (hi - lo) * Math.random();
 const inRange = (v, a, b) => v >= a - 1e-7 && v <= b + 1e-7;
@@ -231,8 +232,8 @@ onmessage = ({ data }) => {
   else if (data.command) queue.push(data);
 };
 async function init() {
-  engine = await loadEngine(mode);
-  const launchNumber = Number(new URL(self.location.href).searchParams.get('start'));
+  engine = await loadEngine(mode, self.demoBundle?.files);
+  const launchNumber = Number(params.get('start'));
   task = new Pickup(engine, launchNumber - 1);
   const meshes = meshData(engine.m, engine.c);
   // Older cached renderers still read base from the initial message.

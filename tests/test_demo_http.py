@@ -46,7 +46,10 @@ class HTTPBridgeTest(unittest.TestCase):
     def test_static_page_and_live_snapshot(self):
         code, homepage, kind = self.request("/")
         self.assertEqual((code, kind), (200, "text/html"))
-        self.assertIn(b'src="demo/index.html"', homepage)
+        self.assertIn(b'data-src="demo/index.html"', homepage)
+        self.assertIn(b'demoFrame.srcdoc', homepage)
+        self.assertEqual(self.request("/demo/packed/manifest.js")[0], 200)
+        self.assertEqual(self.request("/demo/portable.js")[0], 200)
         self.assertLess(homepage.index(b'id="demonstrations"'), homepage.index(b'id="interactive"'))
         self.assertLess(homepage.index(b'id="interactive"'), homepage.index(b'id="overview"'))
         self.assertIn(b'src="demo/submit_video.mp4"', homepage)

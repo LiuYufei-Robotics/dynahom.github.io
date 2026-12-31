@@ -1,12 +1,16 @@
 import { createView } from './view.js?rev=2';
 
-export function openSimulator(receive, fail, mode = 'single') {
+function startWorker(mode) {
   const url = new URL('simulation.js?rev=2', import.meta.url);
   url.searchParams.set('scene', mode);
   const start = new URLSearchParams(location.search).get('start');
   if (mode === 'franka' && start) url.searchParams.set('start', start);
-  const worker = new Worker(url, { type: 'module' });
-  const assets = ['desktop', 'franka'].includes(mode) ? loadObjects() : Promise.resolve(null);
+  return new Worker(url, { type: 'module' });
+}
+
+export function openSimulator(receive, fail, mode = 'single', bundle) {
+  const worker = bundle ? bundle.startWorker() : startWorker(mode);
+  const assets = ['desktop', 'franka'].includes(mode) ? loadObjects(bundle) : Promise.resolve(null);
   const canvas = document.querySelector('#scene');
   let view,
     latest = 0,
@@ -81,9 +85,9 @@ export function openSimulator(receive, fail, mode = 'single') {
   };
 }
 
-async function loadObjects() {
+async function loadObjects(bundle) {
   const name = 'dex3-objects.bin.gz';
-  const response = await fetch(new URL(name, import.meta.url));
+  const response = bundle ? new Response(bundle.objects) : await fetch(new URL(name, import.meta.url));
   if (!response.ok) throw Error('Could not load the object library');
   const bytes = new Uint8Array(await response.arrayBuffer());
   if (bytes[0] !== 31 || bytes[1] !== 139) return bytes;

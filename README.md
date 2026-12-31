@@ -201,3 +201,18 @@ Enable **Settings → Pages → Deploy from a branch → main → / (root)**. Th
 ## Anonymous review
 
 All assets use relative URLs and the page has no external fonts, scripts, analytics, or author links. Check images and any added media for identifying content before sharing. To mirror the page through Anonymous GitHub, select this repository and enable **GitHub Pages** in the display settings. Use the generated website URL for reviewers.
+
+When the mirror gives the page an opaque origin, the homepage renders the
+demo in a `srcdoc` frame. The embedded and standalone views load the selected
+scene from local script bundles. A Blob worker runs the same MuJoCo and ONNX
+modules as the regular site. No external simulation server is required.
+
+After editing `demo/index.html` or the modules or assets under `demo/mj/`,
+run `python3 tools/pack_demo.py` and commit the updated `demo/packed/` directory.
+Run `python3 -m unittest discover -s tests` to check the packed files. To test
+the review view, serve the site with both of these response headers.
+
+```http
+Content-Security-Policy: sandbox allow-scripts allow-popups allow-forms allow-modals
+X-Frame-Options: SAMEORIGIN
+```

@@ -222,29 +222,53 @@
         <a href="demo/index.html" target="_blank" rel="noopener">Open in new tab ↗</a>
       </p>
       <iframe class="demo-frame" id="demo-frame" title="DynaHOM interactive conveyor and tabletop robot tasks"
-              src="demo/index.html" loading="lazy" allowfullscreen></iframe>
+              data-src="demo/index.html" loading="lazy" allowfullscreen></iframe>
     </section>
     <script>
       const demoFrame = document.getElementById('demo-frame');
       const sceneNames=['single','dual','desktop','franka'];
       const chosen = new URLSearchParams(location.search).get('scene');
-      const scenePage = scene => 'demo/index.html?rev=2&scene=' + scene;
-      if(sceneNames.includes(chosen))demoFrame.src=scenePage(chosen);
-      if (new URLSearchParams(location.search).get('engine') === 'isaac') {
+      const scenePage = scene => 'demo/index.html?rev=3&scene=' + scene;
+      const sandboxed = self.origin === 'null' && location.protocol !== 'file:';
+      let demoHTML;
+      function showEmbedded(scene) {
+        // srcdoc inherits the review site's sandbox without requesting a framed HTML page.
+        demoFrame.srcdoc = demoHTML.replace('<html lang="en">', '<html lang="en" data-embedded-mode="' + scene + '">');
+      }
+      if (sandboxed) {
+        const manifest = document.createElement('script');
+        manifest.src = 'demo/packed/manifest.js';
+        manifest.onload = manifest.onerror = () => {
+          if (manifest.data?.html) {
+            demoHTML = manifest.data.html;
+            showEmbedded(sceneNames.includes(chosen) ? chosen : 'single');
+            return;
+          }
+          demoFrame.hidden = true;
+          document.getElementById('demo-intro').textContent = 'The interactive panel could not load. Open the demo in a new tab.';
+        };
+        document.head.append(manifest);
+      } else if (new URLSearchParams(location.search).get('engine') === 'isaac') {
         document.getElementById('demo-intro').textContent = 'Run tabletop manipulation with the Isaac Lab server.';
         demoFrame.src = 'demo/index.html?engine=isaac';
         document.querySelector('#interactive a').href = demoFrame.src;
+      } else {
+        demoFrame.src = sceneNames.includes(chosen) ? scenePage(chosen) : demoFrame.dataset.src;
       }
       window.addEventListener('message', event => {
-        if (event.source !== demoFrame.contentWindow || event.data?.type !== 'dynahom-demo-height') return;
-        if (location.protocol !== 'file:' && event.origin !== location.origin) return;
-        const selected=event.data.scene;
+        if (event.source !== demoFrame.contentWindow || event.origin !== self.origin) return;
+        const selected = event.data?.scene;
+        if (sandboxed && event.data?.type === 'dynahom-select' && sceneNames.includes(selected)) {
+          showEmbedded(selected);
+          return;
+        }
+        if (event.data?.type !== 'dynahom-demo-height') return;
         if(sceneNames.includes(selected)&&!demoFrame.src.includes('engine=isaac')){
           document.querySelector('#interactive a').href=scenePage(selected);
           const url=new URL(location.href);
           if(url.searchParams.get('scene')!==selected&&(selected!=='single'||url.searchParams.has('scene'))){
             url.searchParams.set('scene',selected);
-            history.replaceState(null,'',url);
+            if (!sandboxed) history.replaceState(null,'',url);
           }
         }
         const height = event.data.height;

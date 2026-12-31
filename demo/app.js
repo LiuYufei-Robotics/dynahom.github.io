@@ -1,7 +1,9 @@
 const isaac = new URLSearchParams(location.search).get('engine') === 'isaac';
+const demoBase = new URL('.', document.currentScript.src);
 let dispatch;
 const $ = (id) => document.getElementById(id);
-const requested = new URLSearchParams(location.search).get('scene');
+const embeddedMode = document.documentElement.dataset.embeddedMode;
+const requested = embeddedMode || new URLSearchParams(location.search).get('scene');
 const mode = !isaac && ['dual', 'desktop', 'franka'].includes(requested) ? requested : 'single';
 const dual = mode === 'dual',
   panda = mode === 'franka',
@@ -46,7 +48,17 @@ if (mode !== 'single') {
 if (window.parent !== window) {
   document.documentElement.classList.add('embedded');
 
-  const destination = location.protocol === 'file:' ? '*' : location.origin;
+  const destination = self.origin === 'null' ? '*' : location.origin;
+  if (embeddedMode) {
+    for (const link of document.querySelectorAll('#scenes [data-scene]')) {
+      link.href = new URL('index.html?scene=' + link.dataset.scene, demoBase);
+      link.addEventListener('click', (event) => {
+        if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        parent.postMessage({ type: 'dynahom-select', scene: link.dataset.scene }, destination);
+      });
+    }
+  }
   const main = $('experience');
   new ResizeObserver(() => {
     parent.postMessage(
@@ -318,6 +330,20 @@ function unavailable(reason) {
   renderState();
 }
 displayControls();
+function loadSimulator() {
+  if (self.origin !== 'null') return import('./mj/browser.js?rev=2');
+  return new Promise((resolve, reject) => {
+    const script = document.createElement('script');
+    script.src = new URL('portable.js', demoBase);
+    script.onload = () => resolve(script);
+    script.onerror = () => reject(Error('Could not load the browser simulator. Please reload the page.'));
+    document.head.append(script);
+  }).then((script) =>
+    script.loadScene(mode, (message) => {
+      $('connection').textContent = $('message').textContent = message;
+    }),
+  );
+}
 if (location.protocol === 'file:') {
   unavailable('Open this page over HTTP to load the Web Worker and WASM files.');
 } else if (isaac) {
@@ -327,8 +353,8 @@ if (location.protocol === 'file:') {
   document.querySelector('#placeholder strong').textContent = 'Connect to Isaac Lab';
   poll();
 } else {
-  import('./mj/browser.js?rev=2')
-    .then(({ openSimulator }) => {
+  loadSimulator()
+    .then(({ openSimulator, bundle }) => {
       dispatch = openSimulator(
         (next) => {
           if (state?.auto !== next.auto) $('automatic').checked = next.auto;
@@ -337,6 +363,7 @@ if (location.protocol === 'file:') {
         },
         unavailable,
         mode,
+        bundle,
       );
     })
     .catch((e) => unavailable(e.message));

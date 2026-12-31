@@ -3,7 +3,7 @@ import * as ort from './vendor/ort.wasm.min.mjs';
 import { DualController, PandaController } from './policies.js?rev=2';
 import { Controller, part } from './controller.js?rev=2';
 
-async function get(name) {
+async function requestFile(name) {
   const url = new URL(name, import.meta.url);
   // Pair the editable scene/config files with this engine revision.
   if (/\.(json|xml)$/.test(name)) url.search = new URL(import.meta.url).search;
@@ -11,7 +11,8 @@ async function get(name) {
   if (!r.ok) throw Error(name + ' failed to load (' + r.status + ')');
   return r;
 }
-export async function loadEngine(mode = 'single') {
+export async function loadEngine(mode = 'single', files) {
+  const get = files ? async (name) => new Response(files[name]) : requestFile;
   const panda = mode === 'franka',
     dual = mode === 'dual',
     single = mode === 'single';
@@ -20,9 +21,16 @@ export async function loadEngine(mode = 'single') {
   const scene = single ? 'scene' : mode;
   ort.env.wasm.numThreads = 1;
   ort.env.wasm.proxy = false;
-  ort.env.wasm.wasmPaths = new URL('./vendor/', import.meta.url).href;
+  // Blob modules have no directory. Give the runtimes their files explicitly.
+  const fileURL = (name, type) => URL.createObjectURL(new Blob([files['vendor/' + name]], { type }));
+  ort.env.wasm.wasmPaths = files
+    ? {
+        mjs: fileURL('ort-wasm-simd-threaded.mjs', 'text/javascript'),
+        wasm: fileURL('ort-wasm-simd-threaded.wasm', 'application/wasm'),
+      }
+    : new URL('./vendor/', import.meta.url).href;
   const [mj, c, xml, archive, session] = await Promise.all([
-    load(),
+    load(files ? { wasmBinary: files['vendor/mujoco.wasm'], locateFile: (name) => name } : undefined),
     Promise.all([
       get(panda ? 'desktop.json' : 'control.json').then((r) => r.json()),
       single ? {} : get(mode + '.json').then((r) => r.json()),
@@ -47,7 +55,7 @@ export async function loadEngine(mode = 'single') {
       const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
       return new Uint8Array(await new Response(stream).arrayBuffer());
     }),
-    ort.InferenceSession.create(new URL(model + '.onnx', import.meta.url).href, {
+    ort.InferenceSession.create(files ? files[model + '.onnx'] : new URL(model + '.onnx', import.meta.url).href, {
       executionProviders: ['wasm'],
     }),
   ]);
