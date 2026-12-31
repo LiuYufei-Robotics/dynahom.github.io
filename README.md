@@ -184,10 +184,10 @@ In tabletop setup, turning the box from flat to upright raised its center by
 ## Edit
 
 - `index.html`: project title, summary, sections, and embedded styles.
-- `materials/` contains the project figures, video posters and the silent
-  looping title video `tabletop_hero.mp4`. The background pauses out of view
-  and starts paused when reduced motion is enabled. The separate presentation
-  video in the demonstrations section is `demo/submit_video.mp4`.
+- The title video starts muted and loops automatically while in view. The
+  player tries `materials/tabletop_hero_1920.mp4` first, then a WebM version
+  and the original MP4. The pause control keeps the video paused when you
+  scroll back. The presentation video is `demo/submit_video.mp4`.
 - `materials/fonts/` contains local Newsreader web fonts and the SIL Open
   Font License. The homepage makes no third-party requests for fonts.
 - Paper and code links are omitted until resources are available.
@@ -202,10 +202,11 @@ Enable **Settings → Pages → Deploy from a branch → main → / (root)**. Th
 
 All assets use relative URLs and the page has no external fonts, scripts, analytics, or author links. Check images and any added media for identifying content before sharing. To mirror the page through Anonymous GitHub, select this repository and enable **GitHub Pages** in the display settings. Use the generated website URL for reviewers.
 
-When the mirror gives the page an opaque origin, the homepage renders the
-demo in a `srcdoc` frame. The embedded and standalone views load the selected
-scene from local script bundles. A Blob worker runs the same MuJoCo and ONNX
-modules as the regular site. No external simulation server is required.
+On Anonymous GitHub or in an opaque origin, the homepage renders the demo in
+a `srcdoc` frame. The embedded and standalone views load the selected scene
+from local script bundles. A Blob worker runs the same MuJoCo and ONNX modules
+as the regular site. Other hosts can also switch to the bundles if the
+browser cannot load the ONNX runtime module. No simulation server is required.
 
 After editing `demo/index.html` or the modules or assets under `demo/mj/`,
 run `python3 tools/pack_demo.py` and commit the updated `demo/packed/` directory.

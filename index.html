@@ -125,8 +125,10 @@
 <body>
   <a class="skip" href="#main">Skip to content</a>
   <header class="hero">
-    <video id="hero-video" class="hero-video" autoplay muted loop playsinline aria-hidden="true" tabindex="-1"
+    <video id="hero-video" class="hero-video" autoplay muted loop playsinline preload="auto" aria-hidden="true" tabindex="-1"
            poster="materials/tabletop_hero.jpg" width="3840" height="1620">
+      <source src="materials/tabletop_hero_1920.mp4" type="video/mp4">
+      <source src="materials/tabletop_hero_1536.webm" type="video/webm">
       <source src="materials/tabletop_hero.mp4" type="video/mp4">
     </video>
     <h1><em><span class="dyna">Dyna</span><span class="hom">HOM</span></em>
@@ -152,8 +154,7 @@
     (() => {
       const video = document.getElementById('hero-video');
       const control = document.querySelector('.motion-toggle');
-      const motion = matchMedia('(prefers-reduced-motion: reduce)');
-      let enabled = !motion.matches;
+      let enabled = true;
       let visible = true;
       function updateControl() {
         control.dataset.playing = String(!video.paused);
@@ -161,23 +162,32 @@
         control.setAttribute('aria-label', control.title);
       }
       function syncPlayback() {
-        if (enabled && visible && !document.hidden) {
+        if (!enabled || !visible || document.hidden) {
+          video.pause();
+        } else if (video.paused) {
           video.play().catch(updateControl);
-        } else video.pause();
+        }
       }
+      video.defaultMuted = true;
       video.muted = true;
-      video.autoplay = enabled;
+      video.playsInline = true;
+      video.autoplay = true;
+      video.addEventListener('canplay', syncPlayback);
       video.addEventListener('play', updateControl);
       video.addEventListener('pause', updateControl);
       control.hidden = false;
       control.addEventListener('click', () => {
         enabled = video.paused;
+        video.autoplay = enabled;
         syncPlayback();
       });
-      motion.addEventListener('change', () => {
-        enabled = !motion.matches;
-        syncPlayback();
-      });
+      // A browser may require a user gesture even for muted playback.
+      function retryPlayback(event) {
+        if (!control.contains(event.target) && video.paused) syncPlayback();
+      }
+      document.addEventListener('pointerup', retryPlayback);
+      document.addEventListener('keydown', retryPlayback);
+      window.addEventListener('pageshow', syncPlayback);
       document.addEventListener('visibilitychange', syncPlayback);
       new IntersectionObserver(([entry]) => {
         visible = entry.isIntersecting;
@@ -228,16 +238,18 @@
       const demoFrame = document.getElementById('demo-frame');
       const sceneNames=['single','dual','desktop','franka'];
       const chosen = new URLSearchParams(location.search).get('scene');
-      const scenePage = scene => 'demo/index.html?rev=3&scene=' + scene;
-      const sandboxed = self.origin === 'null' && location.protocol !== 'file:';
+      const scenePage = scene => 'demo/index.html?rev=4&scene=' + scene;
+      // A review page can have a normal origin while its worker has tighter restrictions.
+      const useBundle = location.hostname === 'anonymous.4open.science' ||
+        (self.origin === 'null' && location.protocol !== 'file:');
       let demoHTML;
       function showEmbedded(scene) {
         // srcdoc inherits the review site's sandbox without requesting a framed HTML page.
         demoFrame.srcdoc = demoHTML.replace('<html lang="en">', '<html lang="en" data-embedded-mode="' + scene + '">');
       }
-      if (sandboxed) {
+      if (useBundle) {
         const manifest = document.createElement('script');
-        manifest.src = 'demo/packed/manifest.js';
+        manifest.src = 'demo/packed/manifest.js?rev=4';
         manifest.onload = manifest.onerror = () => {
           if (manifest.data?.html) {
             demoHTML = manifest.data.html;
@@ -258,7 +270,7 @@
       window.addEventListener('message', event => {
         if (event.source !== demoFrame.contentWindow || event.origin !== self.origin) return;
         const selected = event.data?.scene;
-        if (sandboxed && event.data?.type === 'dynahom-select' && sceneNames.includes(selected)) {
+        if (useBundle && event.data?.type === 'dynahom-select' && sceneNames.includes(selected)) {
           showEmbedded(selected);
           return;
         }
@@ -268,7 +280,7 @@
           const url=new URL(location.href);
           if(url.searchParams.get('scene')!==selected&&(selected!=='single'||url.searchParams.has('scene'))){
             url.searchParams.set('scene',selected);
-            if (!sandboxed) history.replaceState(null,'',url);
+            if (self.origin !== 'null') history.replaceState(null,'',url);
           }
         }
         const height = event.data.height;

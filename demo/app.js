@@ -48,7 +48,7 @@ if (mode !== 'single') {
 if (window.parent !== window) {
   document.documentElement.classList.add('embedded');
 
-  const destination = self.origin === 'null' ? '*' : location.origin;
+  const destination = self.origin === 'null' ? '*' : self.origin;
   if (embeddedMode) {
     for (const link of document.querySelectorAll('#scenes [data-scene]')) {
       link.href = new URL('index.html?scene=' + link.dataset.scene, demoBase);
@@ -330,11 +330,10 @@ function unavailable(reason) {
   renderState();
 }
 displayControls();
-function loadSimulator() {
-  if (self.origin !== 'null') return import('./mj/browser.js?rev=2');
+function loadBundle() {
   return new Promise((resolve, reject) => {
     const script = document.createElement('script');
-    script.src = new URL('portable.js', demoBase);
+    script.src = new URL('portable.js?rev=4', demoBase);
     script.onload = () => resolve(script);
     script.onerror = () => reject(Error('Could not load the browser simulator. Please reload the page.'));
     document.head.append(script);
@@ -343,6 +342,36 @@ function loadSimulator() {
       $('connection').textContent = $('message').textContent = message;
     }),
   );
+}
+async function startSimulator() {
+  // The mirror can serve the page, worker and ONNX module with different policies.
+  let bundled = Boolean(embeddedMode) || self.origin === 'null' ||
+    demoBase.hostname === 'anonymous.4open.science';
+  function failed(reason) {
+    if (!bundled && /\.mjs\b|module script|dynamically imported module|no available backend/i.test(reason)) {
+      bundled = true;
+      $('connection').textContent = 'Loading the bundled simulator…';
+      launch();
+    } else unavailable(reason);
+  }
+  async function launch() {
+    try {
+      const { openSimulator, bundle } = bundled ? await loadBundle() : await import('./mj/browser.js?rev=2');
+      dispatch = openSimulator(
+        (next) => {
+          if (state?.auto !== next.auto) $('automatic').checked = next.auto;
+          state = next;
+          renderState();
+        },
+        failed,
+        mode,
+        bundle,
+      );
+    } catch (error) {
+      failed(error.message);
+    }
+  }
+  await launch();
 }
 if (location.protocol === 'file:') {
   unavailable('Open this page over HTTP to load the Web Worker and WASM files.');
@@ -353,18 +382,5 @@ if (location.protocol === 'file:') {
   document.querySelector('#placeholder strong').textContent = 'Connect to Isaac Lab';
   poll();
 } else {
-  loadSimulator()
-    .then(({ openSimulator, bundle }) => {
-      dispatch = openSimulator(
-        (next) => {
-          if (state?.auto !== next.auto) $('automatic').checked = next.auto;
-          state = next;
-          renderState();
-        },
-        unavailable,
-        mode,
-        bundle,
-      );
-    })
-    .catch((e) => unavailable(e.message));
+  startSimulator();
 }

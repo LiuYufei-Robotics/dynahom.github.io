@@ -81,7 +81,7 @@
   }
 
   document.currentScript.loadScene = async (mode, progress) => {
-    const { groups } = await scriptData('manifest.js');
+    const { groups } = await scriptData('manifest.js?rev=4');
     const names = ['runtime', mode];
     if (mode !== 'franka') names.push('g1');
     if (mode === 'single' || mode === 'desktop') names.push('dex');

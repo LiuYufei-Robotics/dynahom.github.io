@@ -48,6 +48,11 @@ class HTTPBridgeTest(unittest.TestCase):
         self.assertEqual((code, kind), (200, "text/html"))
         self.assertIn(b'data-src="demo/index.html"', homepage)
         self.assertIn(b'demoFrame.srcdoc', homepage)
+        self.assertIn(b'autoplay muted loop playsinline', homepage)
+        for name in ('tabletop_hero_1920.mp4', 'tabletop_hero_1536.webm'):
+            path = '/materials/' + name
+            self.assertIn(path[1:].encode(), homepage)
+            self.assertEqual(self.request(path)[0], 200)
         self.assertEqual(self.request("/demo/packed/manifest.js")[0], 200)
         self.assertEqual(self.request("/demo/portable.js")[0], 200)
         self.assertLess(homepage.index(b'id="demonstrations"'), homepage.index(b'id="interactive"'))
