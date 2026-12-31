@@ -4,41 +4,68 @@ A lightweight, anonymous research project website for GitHub Pages. The layout f
 
 ## Browser preview
 
-Serve this directory over HTTP or HTTPS. The default demo uses the G1-D
-URDF converted to MJCF, MuJoCo 4.2.0 WASM, a Dex3 single-hand ONNX actor
-and Three.js. All resources are relative and local. The browser worker runs
-inference and physics. A WebGL 2 browser is required.
+Serve the repository over HTTP or HTTPS and open a WebGL 2 browser.
+The simulator loads the selected robot, its MuJoCo 4.2.0 model and an ONNX
+actor. A worker runs physics and inference locally. All web assets use
+relative paths so the page can be hosted under a project subdirectory.
 
 ```bash
 python3 -m http.server 8000 --bind 127.0.0.1
 ```
 
-Open http://127.0.0.1:8000/#interactive or http://127.0.0.1:8000/demo/.
-The moving conveyor runs from right to left in front of the robot. The
-browser defaults to the Stage 4 distribution of the available Dex3
-checkpoint. Each numbered start loads the robot base, all 30 joints, parcel,
-speed and interception target from an Isaac Lab reset. Start 038 is an
-example with a successful transfer. Select **Reset** to draw from all 100
-starts, including failures. Select a number to repeat a start.
+Open [Interactive Demo](http://127.0.0.1:8000/#interactive) or use the
+standalone links below. The selected scene is also preserved in the
+homepage URL, for example `?scene=dual#interactive`.
 
-- Stage 4 uses a variable speed of 40–450 mm/s. Select 70 or 120 for a
-  comparison at a fixed speed. The matching Isaac reset keeps the same
-  robot pose and adjusts the approach distance. Off is a stationary test.
-- Use **Set up parcel** to edit the starting pose, then **Start grasp**.
-  Edited poses go beyond the recorded resets.
-- Leave **Auto-place in the side tray** on to watch a complete attempt.
-  The actor follows pose targets through pickup and transport. A controller
-  opens the fingers over the tray. Contact, gravity and friction determine
-  where the parcel lands. Success requires stable contact with the tray floor.
-- Turn off auto-place to move the target after lift-off. Drag to orbit, scroll
-  to zoom or choose **Close-up**. Space pauses with the view focused.
-  Use arrows and bracket keys to move the target or R to sample another.
-- **Run again** repeats the current start. The original simulation diagnostics
-  and Docker workflow are described in `../lab/README.md`.
+| Scene | Actor | Initial state | After pickup |
+| --- | --- | --- | --- |
+| [Single hand on a conveyor](demo/?scene=single) | G1-D Dex3 v3, 149 → 10 | 038, original Isaac ID | Follow a sequence of random pose targets |
+| [Both hands on a conveyor](demo/?scene=dual) | Dual Dex3 v2, 242 → 18 | 001 out of 64 | Track a center position in three dimensions |
+| [Three-finger tabletop](demo/?scene=desktop) | G1-D Dex3 v3, 149 → 10 | Random DOM v25 object and launch | Move and rotate the target |
+| [Franka tabletop](demo/?scene=franka) | Panda tracking, 65 → 8 | Random DOM v25 object and launch | Track the target with object symmetry |
 
-This version uses the available G1-D Dex3 playback weights and a procedural
-12 × 5.5 × 6 cm box. The tray and transfer sequence are local additions.
-Only distribute the browser assets if you can share the meshes and policy.
+**Reset** draws another start, including possible misses. **Replay** repeats
+the current launch. Both keep the camera where you left it. Drag to orbit,
+scroll to zoom or use **Front** and **Close-up**. The arrow at the edge of the
+view indicates an approaching object outside the frame.
+
+Use **Set up object** or **Set up parcel** to edit the starting pose, then
+**Start grasp**. After pickup, move the target or choose **Next random target**.
+The single-hand conveyor automatically samples another goal after a stable
+hold or a timeout. Adjusting a goal manually turns off automatic sampling.
+Both tabletop scenes show the sampled green frame at launch. Dex3 draws a
+new pose at lift-off. Franka carries the object to the first frame shown at
+launch. **Next random target** samples a new position and a 15°–30° rotation
+around a random 3D axis for either robot. **Pose axes** shows the current
+and desired orientations.
+
+- Both conveyors run at 120 mm/s. The speed is read-only. Use the launch
+  number to select one of 86 single-hand starts or 64 dual-hand starts.
+  The single-hand picker retains the original Isaac IDs whose entire parcel
+  fits in the front view. Reset and random placement also check the current
+  camera. If no start fits a custom view, they use the front-view pool.
+  Choosing **Front** restores that view.
+- Both tabletop scenes sample the same 469 models across four families and
+  two source groups, with ten Isaac Lab launches per model. Each record
+  includes object pose, linear and angular velocity, mass, friction and
+  table motion. Launch speed spans 350–700 mm/s. Direction depends on the
+  object geometry, rolling motion and usable table area.
+- Each tabletop tab draws its own launch when opened. To compare robots,
+  open [Panda 0114](demo/?scene=franka&start=0114) and select 0114 in
+  the Dex3 dropdown. The bottle and the first target are both visible
+  at launch. A manual pose edit applies only to the current scene.
+- Both tables run at 240 Hz. The controllers run at 60 Hz for Dex3 and 25 Hz
+  for Panda. Panda retains its DOM90 actor, maps the shared object frame
+  to its own base and waits for distant objects to enter its approach region.
+  It tracks distant targets in local steps of up to 10 cm per axis. The
+  orientation metric ignores rotations of round objects and spin around
+  the long axis of cans and bottles. The wider DOM v25 object set includes
+  models that can exceed the opening of the parallel gripper.
+
+The displayed heading is measured from world +X. Each object is a free rigid
+body after launch. MuJoCo contacts, noise-free sensing and the browser grip
+checks can give different outcomes from Isaac Lab. Publishing this site makes
+the ONNX weights and the robot and object meshes accessible to visitors.
 
 ## Original Isaac Lab HTTP backend (optional)
 
@@ -157,7 +184,12 @@ In tabletop setup, turning the box from flat to upright raised its center by
 ## Edit
 
 - `index.html`: project title, summary, sections, and embedded styles.
-- `materials/`: project figures and video poster. The video is `demo/submit_video.mp4`.
+- `materials/` contains the project figures, video posters and the silent
+  looping title video `tabletop_hero.mp4`. The background pauses out of view
+  and starts paused when reduced motion is enabled. The separate presentation
+  video in the demonstrations section is `demo/submit_video.mp4`.
+- `materials/fonts/` contains local Newsreader web fonts and the SIL Open
+  Font License. The homepage makes no third-party requests for fonts.
 - Paper and code links are omitted until resources are available.
 - The title wording and abstract body follow the latest Overleaf cloud paper (`main.tex` and `sec/0_abstract.tex`). The page heading omits the colon after DynaHOM, and its abstract omits the paper's final project-page link. No author line is displayed.
 - The framework figure is `materials/pipeline_v2.jpg`. The six real-world tasks are in `materials/real_robot.jpg`. Both figures open at full resolution.
@@ -165,8 +197,6 @@ In tabletop setup, turning the box from flat to upright raised its center by
 ## GitHub Pages
 
 Enable **Settings → Pages → Deploy from a branch → main → / (root)**. The repository contains `.nojekyll` and requires no build or dependencies.
-
-The repository is `LiuYufei-Robotics/dynahom.github.io`. Its project site is https://liuyufei-robotics.github.io/dynahom.github.io/.
 
 ## Anonymous review
 

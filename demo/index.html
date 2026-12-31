@@ -4,14 +4,21 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <link rel="icon" href="data:,">
-  <title>DynaHOM · Interactive G1-D</title>
-  <link rel="stylesheet" href="style.css">
+  <title>DynaHOM · Interactive Demo</title>
+  <link rel="stylesheet" href="style.css?rev=2">
 </head>
 <body>
   <header>
     <a class="brand" href="../index.html">DynaHOM</a><span>Interactive demo</span>
     <span class="robot">G1-D <span aria-hidden="true">/</span> Dex3</span>
   </header>
+  <div id="experience">
+    <nav id="scenes" aria-label="Choose a robot and task">
+      <a data-scene="single" href="?scene=single"><svg viewBox="0 0 32 32"><path d="M4 20h24a4 4 0 010 8H4a4 4 0 010-8ZM12 8h11v9H12zM17 8v3"/><circle cx="5" cy="24" r="1"/><circle cx="16" cy="24" r="1"/><circle cx="27" cy="24" r="1"/></svg><span><small>Conveyor</small>Single hand</span></a>
+      <a data-scene="dual" href="?scene=dual"><svg viewBox="0 0 32 32"><path d="M4 22h24a3 3 0 010 6H4a3 3 0 010-6ZM10 6h12v12H10zM6 5H2v14h4M26 5h4v14h-4M16 6v4"/></svg><span><small>Conveyor</small>Both hands</span></a>
+      <a data-scene="desktop" href="?scene=desktop"><svg viewBox="0 0 32 32"><path d="M2 22h28M6 22v6m20-6v6M12 12h8v7h-8zM10 17l-4-6 6-7h8l6 7-4 6M16 4v4"/></svg><span><small>Tabletop</small>Dex3 hand</span></a>
+      <a data-scene="franka" href="?scene=franka"><svg viewBox="0 0 32 32"><path d="M2 27h28M5 26v-5h9v5M8 21 4 11m10 10-4-10M10 5h13l3 5H11M22 10v4m-4 6v-6h9v6M5 27v2m22-2v2"/><circle cx="7" cy="8" r="4"/></svg><span><small>Tabletop</small>Franka Panda</span></a>
+    </nav>
   <main>
     <section class="simulation" aria-label="Live robot simulation">
       <div class="viewport" id="viewport" tabindex="0" aria-label="Front view of the simulation. Focus here for keyboard controls." aria-describedby="shortcuts">
@@ -21,33 +28,27 @@
           <p id="connection">Preparing MuJoCo and the policy in your browser…</p>
         </div>
         <canvas id="scene" aria-label="Interactive MuJoCo simulation. Drag to orbit and scroll to zoom." hidden></canvas>
+        <div id="incoming" hidden></div>
         <div class="view-label">G1-D / Dex3 · MuJoCo</div>
-        <div id="camera" hidden><button id="home-view" title="Restore camera">Front</button><button id="close-view" title="Focus on the parcel">Close-up</button></div>
+        <div id="camera" hidden><button id="home-view" title="Restore camera">Front</button><button id="close-view" title="Show the grasp area">Close-up</button></div>
       </div>
       <div class="toolbar">
         <span class="legend" id="legend"><i class="swatch"></i> Target</span>
         <button id="axes" aria-pressed="false" title="Show or hide local pose axes (X)" disabled>Pose axes <kbd>X</kbd></button>
         <button id="pause" disabled><span id="pause-label">Pause</span> <kbd>Space</kbd></button>
+        <button id="replay" title="Repeat this exact start" hidden disabled>Replay</button>
         <button id="reset" title="Sample a new initial state (Backspace)" disabled>Reset <kbd>⌫</kbd></button>
       </div>
     </section>
     <aside aria-label="Pose controls">
-      <h1>Conveyor pick &amp; place</h1>
+      <h1>Conveyor tracking</h1>
       <div class="status" role="status">
         <strong id="phase">Connecting</strong><p id="message">Loading the scene and policy…</p>
       </div>
       <section id="conveyor" aria-label="Conveyor controls">
-        <div class="speed-row">
-          <span id="speed-heading">Belt speed</span>
-          <div role="group" aria-labelledby="speed-heading">
-            <button data-speed="stage4" aria-pressed="true" title="Sample speed and robot pose from Isaac Lab Stage 4">Stage 4</button>
-            <button data-speed="0" title="Restart with a stationary belt" disabled>Off</button>
-            <button data-speed="70" title="Restart at 70 mm/s" disabled>70</button>
-            <button data-speed="120" title="Restart at 120 mm/s" disabled>120</button>
-          </div>
-        </div>
+        <div class="object-row" hidden><strong id="asset-name"></strong><span id="heading-value" title="Launch angle from world +X"></span></div>
         <div class="episode"><span id="reset-source">Isaac Lab reset</span><select id="start-id" aria-label="Isaac Lab reset number" disabled></select><strong id="speed-value">— mm/s</strong></div>
-        <label><input type="checkbox" id="automatic" checked disabled>Auto-place in the side tray</label>
+        <label><input type="checkbox" id="automatic" checked disabled>Auto-sample targets after pickup</label>
       </section>
       <h2 id="subject">Target pose</h2>
       <div class="actions">
@@ -61,7 +62,7 @@
           <h3 id="move-title">Move <small>3 cm</small></h3>
           <div id="move"></div>
         </section>
-        <section aria-labelledby="rotate-title">
+        <section id="rotate-section" aria-labelledby="rotate-title">
           <h3 id="rotate-title">Rotate</h3>
           <div id="rotate"></div>
         </section>
@@ -89,6 +90,7 @@
       <div><dt>Lift above belt</dt><dd id="lift">—</dd></div>
     </dl>
   </main>
-  <script src="app.js"></script>
+  </div>
+  <script src="app.js?rev=2"></script>
 </body>
 </html>

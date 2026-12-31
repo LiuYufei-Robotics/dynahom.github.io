@@ -1,0 +1,115 @@
+<mujoco model="Franka Panda">
+  <compiler angle="radian" inertiafromgeom="auto" />
+  <option timestep="0.004166666666666667" integrator="implicitfast" cone="elliptic" iterations="55" impratio="5" />
+  <asset>
+    <mesh name="panda_link0_visuals" file="meshes/panda_link0_visuals.obj" />
+    <mesh name="panda_link0_collisions" file="meshes/panda_link0_collisions.obj" />
+    <mesh name="panda_link1_visuals" file="meshes/panda_link1_visuals.obj" />
+    <mesh name="panda_link1_collisions" file="meshes/panda_link1_collisions.obj" />
+    <mesh name="panda_link2_visuals" file="meshes/panda_link2_visuals.obj" />
+    <mesh name="panda_link2_collisions" file="meshes/panda_link2_collisions.obj" />
+    <mesh name="panda_link3_visuals" file="meshes/panda_link3_visuals.obj" />
+    <mesh name="panda_link3_collisions" file="meshes/panda_link3_collisions.obj" />
+    <mesh name="panda_link4_visuals" file="meshes/panda_link4_visuals.obj" />
+    <mesh name="panda_link4_collisions" file="meshes/panda_link4_collisions.obj" />
+    <mesh name="panda_link5_visuals" file="meshes/panda_link5_visuals.obj" />
+    <mesh name="panda_link5_collisions" file="meshes/panda_link5_collisions.obj" />
+    <mesh name="panda_link6_visuals" file="meshes/panda_link6_visuals.obj" />
+    <mesh name="panda_link6_collisions" file="meshes/panda_link6_collisions.obj" />
+    <mesh name="panda_link7_visuals" file="meshes/panda_link7_visuals.obj" />
+    <mesh name="panda_link7_collisions" file="meshes/panda_link7_collisions.obj" />
+    <mesh name="panda_hand_visuals" file="meshes/panda_hand_visuals.obj" />
+    <mesh name="panda_hand_collisions" file="meshes/panda_hand_collisions.obj" />
+    <mesh name="panda_leftfinger_visuals" file="meshes/panda_leftfinger_visuals.obj" />
+    <mesh name="panda_leftfinger_collisions" file="meshes/panda_leftfinger_collisions.obj" />
+    <mesh name="panda_rightfinger_visuals" file="meshes/panda_rightfinger_visuals.obj" />
+    <mesh name="panda_rightfinger_collisions" file="meshes/panda_rightfinger_collisions.obj" />
+  </asset>
+  <worldbody>
+    <body name="panda_link0" pos="0 0.14 0.9">
+      <geom type="mesh" mesh="panda_link0_visuals" group="1" contype="0" conaffinity="0" />
+      <geom type="mesh" mesh="panda_link0_collisions" contype="2" conaffinity="1" condim="4" friction="1.5 .003 .0001" solref=".005 1" />
+      <body name="panda_link1" pos="0 0 0.333" euler="0 0 0" gravcomp="1">
+        <inertial mass="2.821467876434326" pos="0.000203266492462717 -0.03125397861003876 -0.06929878145456314" fullinertia="0.016344835981726646 0.01420273631811142 0.006455195136368275 -1.1761942914745305e-05 -1.5826373783056624e-05 0.0031804016325622797" />
+        <joint name="panda_joint1" axis="0 0 1" type="hinge" range="-2.8973000049591064 2.8973000049591064" armature=".05" />
+        <geom type="mesh" mesh="panda_link1_visuals" group="1" contype="0" conaffinity="0" />
+        <geom type="mesh" mesh="panda_link1_collisions" contype="2" conaffinity="1" condim="4" friction="1.5 .003 .0001" solref=".005 1" />
+        <body name="panda_link2" pos="0 0 0" euler="-1.57079632679 0 0" gravcomp="1">
+          <inertial mass="2.856461524963379" pos="0.00030000717379152775 -0.07037192583084106 0.03138452023267746" fullinertia="0.016700545325875282 0.006531096994876862 0.01455206610262394 1.6253346984740347e-05 -2.7444984880276024e-06 -0.003188599832355976" />
+          <joint name="panda_joint2" axis="0 0 1" type="hinge" range="-1.7627999782562256 1.7627999782562256" armature=".05" />
+          <geom type="mesh" mesh="panda_link2_visuals" group="1" contype="0" conaffinity="0" />
+          <geom type="mesh" mesh="panda_link2_collisions" contype="2" conaffinity="1" condim="4" friction="1.5 .003 .0001" solref=".005 1" />
+          <body name="panda_link3" pos="0 -0.316 0" euler="1.57079632679 0 0" gravcomp="1">
+            <inertial mass="2.1813831329345703" pos="0.04471145570278168 0.024896731600165367 -0.03809544816613197" fullinertia="0.006738371215760708 0.008112005889415741 0.006645536050200462 -0.0012486591003835201 -0.002255804371088743 -0.0012150686234235764" />
+            <joint name="panda_joint3" axis="0 0 1" type="hinge" range="-2.8973000049591064 2.8973000049591064" armature=".05" />
+            <geom type="mesh" mesh="panda_link3_visuals" group="1" contype="0" conaffinity="0" />
+            <geom type="mesh" mesh="panda_link3_collisions" contype="2" conaffinity="1" condim="4" friction="1.5 .003 .0001" solref=".005 1" />
+            <body name="panda_link4" pos="0.0825 0 0" euler="1.57079632679 0 0" gravcomp="1">
+              <inertial mass="2.2328639030456543" pos="-0.03853609785437584 0.04022112488746643 0.0245925672352314" fullinertia="0.007020235061645508 0.006831775419414043 0.008466128259897232 0.002351675881072879 -0.0012969626113772392 0.0012341332621872425" />
+              <joint name="panda_joint4" axis="0 0 1" type="hinge" range="-3.0717999935150146 -0.06979990005493164" armature=".05" />
+              <geom type="mesh" mesh="panda_link4_visuals" group="1" contype="0" conaffinity="0" />
+              <geom type="mesh" mesh="panda_link4_collisions" contype="2" conaffinity="1" condim="4" friction="1.5 .003 .0001" solref=".005 1" />
+              <body name="panda_link5" pos="-0.0825 0.384 0" euler="-1.57079632679 0 0" gravcomp="1">
+                <inertial mass="3.2654852867126465" pos="-0.0005002324469387531 0.03849296271800995 -0.11015749722719193" fullinertia="0.02789578028023243 0.025435611605644226 0.007093179039657116 -3.615953119151527e-06 -6.264361581997946e-05 -0.005423556547611952" />
+                <joint name="panda_joint5" axis="0 0 1" type="hinge" range="-2.8973000049591064 2.8973000049591064" armature=".05" />
+                <geom type="mesh" mesh="panda_link5_visuals" group="1" contype="0" conaffinity="0" />
+                <geom type="mesh" mesh="panda_link5_collisions" contype="2" conaffinity="1" condim="4" friction="1.5 .003 .0001" solref=".005 1" />
+                <body name="panda_link6" pos="0 0 0" euler="1.57079632679 0 0" gravcomp="1">
+                  <inertial mass="1.342672348022461" pos="0.05053900554776192 0.006671288516372442 0.0059812781400978565" fullinertia="0.002089459216222167 0.003190860850736499 0.003927594516426325 -0.00012522717588581145 0.00025955148157663643 2.8625436243601143e-06" />
+                  <joint name="panda_joint6" axis="0 0 1" type="hinge" range="-0.017499923706054688 3.752500057220459" armature=".05" />
+                  <geom type="mesh" mesh="panda_link6_visuals" group="1" contype="0" conaffinity="0" />
+                  <geom type="mesh" mesh="panda_link6_collisions" contype="2" conaffinity="1" condim="4" friction="1.5 .003 .0001" solref=".005 1" />
+                  <body name="panda_link7" pos="0.088 0 0" euler="1.57079632679 0 0" gravcomp="1">
+                    <inertial mass="0.43015992641448975" pos="0.009993094019591808 0.010245428420603275 0.07908501476049423" fullinertia="0.00040375706157647073 0.00040719390381127596 0.0006357247475534678 -0.00012191553105367348 -1.4608172932639718e-05 -1.449478804715909e-05" />
+                    <joint name="panda_joint7" axis="0 0 1" type="hinge" range="-2.8973000049591064 2.8973000049591064" armature=".05" />
+                    <geom type="mesh" mesh="panda_link7_visuals" group="1" contype="0" conaffinity="0" />
+                    <geom type="mesh" mesh="panda_link7_collisions" contype="2" conaffinity="1" condim="4" friction="1.5 .003 .0001" solref=".005 1" />
+                    <body name="panda_hand" pos="0 0 0.107" euler="0 0 -0.785398163397" gravcomp="1">
+                      <inertial mass="0.6804429888725281" pos="7.490749703720212e-05 -0.0012054240796715021 0.023960985243320465" fullinertia="0.0022619683295488358 0.00045166071504354477 0.0020451797172427177 -1.16957903628645e-06 -2.6633301786205266e-08 -4.4578609958989546e-05" />
+                      <geom type="mesh" mesh="panda_hand_visuals" group="1" contype="0" conaffinity="0" />
+                      <geom type="mesh" mesh="panda_hand_collisions" contype="2" conaffinity="1" condim="4" friction="1.5 .003 .0001" solref=".005 1" />
+                      <body name="panda_leftfinger" pos="0 0 0.0584" euler="0 0 0" gravcomp="1">
+                        <inertial mass="0.021579844877123833" pos="1.7103098798543215e-05 0.011957895942032337 0.023776762187480927" fullinertia="5.654948381561553e-06 5.370468443288701e-06 1.6315344737449777e-06 -7.816446156994061e-09 1.4886365917732292e-08 6.788229711673921e-07" />
+                        <joint name="panda_finger_joint1" axis="0 1 0" type="slide" range="0.0 0.03999999910593033" armature=".01" />
+                        <geom type="mesh" mesh="panda_leftfinger_visuals" group="1" contype="0" conaffinity="0" />
+                        <geom type="mesh" mesh="panda_leftfinger_collisions" contype="2" conaffinity="1" condim="4" friction="1.5 .003 .0001" solref=".005 1" />
+                      </body>
+                      <body name="panda_rightfinger" pos="0 0 0.0584" euler="0 0 0" gravcomp="1">
+                        <inertial mass="0.021579844877123833" pos="-1.7102052879636176e-05 -0.011957895942032337 0.023776762187480927" fullinertia="5.654948381561553e-06 5.370468443288701e-06 1.6315344737449777e-06 -7.81642128799831e-09 -1.4886306409778172e-08 -6.788229711673921e-07" />
+                        <joint name="panda_finger_joint2" axis="0 -1 0" type="slide" range="0.0 0.03999999910593033" armature=".01" />
+                        <geom type="mesh" mesh="panda_rightfinger_visuals" group="1" contype="0" conaffinity="0" />
+                        <geom type="mesh" mesh="panda_rightfinger_collisions" contype="2" conaffinity="1" condim="4" friction="1.5 .003 .0001" solref=".005 1" />
+                      </body>
+                    </body>
+                  </body>
+                </body>
+              </body>
+            </body>
+          </body>
+        </body>
+      </body>
+    </body>
+    <body name="parcel" pos=".42 .20 .934" simple="false">
+      <freejoint name="freebox" />
+      <inertial pos="0 0 0" mass=".1" diaginertia=".0001 .0001 .0001" />
+      <geom type="sphere" size=".21" name="box" friction=".65 .0001 .00001" solref=".005 1" condim="3" />
+      <geom type="sphere" size=".21" name="part1" friction=".65 .0001 .00001" solref=".005 1" condim="3" />
+      <geom type="sphere" size=".21" name="part2" friction=".65 .0001 .00001" solref=".005 1" condim="3" />
+    </body>
+    <body name="conveyor" pos=".760503 .005 .88">
+      <joint name="belt_drive" type="slide" axis="0 -1 0" />
+      <geom name="belt" type="box" size=".6 2 .02" mass="300" friction=".3 .0001 .00001" solref=".005 1" />
+    </body>
+  </worldbody>
+  <actuator>
+    <position joint="panda_joint1" kp="400" kv="80" forcerange="-87 87" />
+    <position joint="panda_joint2" kp="400" kv="80" forcerange="-87 87" />
+    <position joint="panda_joint3" kp="400" kv="80" forcerange="-87 87" />
+    <position joint="panda_joint4" kp="400" kv="80" forcerange="-87 87" />
+    <position joint="panda_joint5" kp="400" kv="80" forcerange="-12 12" />
+    <position joint="panda_joint6" kp="400" kv="80" forcerange="-12 12" />
+    <position joint="panda_joint7" kp="400" kv="80" forcerange="-12 12" />
+    <position joint="panda_finger_joint1" kp="2000" kv="100" forcerange="-200 200" />
+    <position joint="panda_finger_joint2" kp="2000" kv="100" forcerange="-200 200" />
+  </actuator>
+</mujoco>

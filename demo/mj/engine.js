@@ -1,27 +1,53 @@
 import load from './vendor/mujoco.js';
 import * as ort from './vendor/ort.wasm.min.mjs';
-import { Controller } from './controller.js';
+import { DualController, PandaController } from './policies.js?rev=2';
+import { Controller, part } from './controller.js?rev=2';
 
 async function get(name) {
-  const r = await fetch(new URL(name, import.meta.url));
+  const url = new URL(name, import.meta.url);
+  // Pair the editable scene/config files with this engine revision.
+  if (/\.(json|xml)$/.test(name)) url.search = new URL(import.meta.url).search;
+  const r = await fetch(url);
   if (!r.ok) throw Error(name + ' failed to load (' + r.status + ')');
   return r;
 }
-export async function loadEngine() {
+export async function loadEngine(mode = 'single') {
+  const panda = mode === 'franka',
+    dual = mode === 'dual',
+    single = mode === 'single';
+  const dims = panda ? 65 : dual ? 242 : 149;
+  const model = panda || dual ? mode : 'actor';
+  const scene = single ? 'scene' : mode;
   ort.env.wasm.numThreads = 1;
   ort.env.wasm.proxy = false;
   ort.env.wasm.wasmPaths = new URL('./vendor/', import.meta.url).href;
   const [mj, c, xml, archive, session] = await Promise.all([
     load(),
-    get('control.json').then((r) => r.json()),
-    get('scene.xml').then((r) => r.text()),
-    get('robot.bin.gz').then(async (r) => {
+    Promise.all([
+      get(panda ? 'desktop.json' : 'control.json').then((r) => r.json()),
+      single ? {} : get(mode + '.json').then((r) => r.json()),
+    ]).then(([base, config]) => {
+      // Only share the tabletop catalog. Keep each robot's own MuJoCo indices.
+      const { objects, groups, starts } = base;
+      const c = { ...(panda ? { objects, groups, starts } : base), ...config, mode };
+      c.size = panda ? [0.065, 0.045, 0.06] : dual ? [0.18, 0.24, 0.16] : [0.12, 0.055, 0.06];
+      if (!single)
+        c.isaac = {
+          ...base.isaac,
+          samples: { stage4: c.starts },
+          surface: 0.9,
+          timeout: base.isaac?.timeout ?? 20,
+        };
+      return c;
+    }),
+    get(scene + '.xml').then((r) => r.text()),
+    get(panda ? 'franka.bin.gz' : 'robot.bin.gz').then(async (r) => {
       const bytes = new Uint8Array(await r.arrayBuffer());
       if (bytes[0] !== 31 || bytes[1] !== 139) return bytes;
       const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
       return new Uint8Array(await new Response(stream).arrayBuffer());
     }),
-    ort.InferenceSession.create(new URL('actor.onnx', import.meta.url).href, {
+    ort.InferenceSession.create(new URL(model + '.onnx', import.meta.url).href, {
       executionProviders: ['wasm'],
     }),
   ]);
@@ -36,17 +62,26 @@ export async function loadEngine() {
   const m = mj.MjModel.mj_loadXML('/scene.xml'),
     d = new mj.MjData(m);
   for (const [path] of c.files) mj.FS.unlink('/' + path);
-  if (m.nq !== 38 || m.nu !== 30 || mj.mj_versionString() !== '4.2.0')
-    throw Error('Unexpected G1-D model or physics version');
+  if (m.nq !== (c.nq ?? 38) || m.nu !== (c.nu ?? 30) || mj.mj_versionString() !== '4.2.0')
+    throw Error('Unexpected robot model or physics version');
+  if (panda) {
+    // The policy uses the base of the loaded fixed-base model in world coordinates.
+    const root = mj.mj_name2id(m, mj.mjtObj.mjOBJ_BODY.value, 'panda_link0');
+    if (root < 0 || m.body_parentid[root] !== 0) throw Error('Invalid Franka base in the scene.');
+    c.base = part(m.body_pos, root);
+  }
   async function actor(obs) {
-    const input = new ort.Tensor('float32', obs, [obs.length / 149, 149]);
+    if (!obs.length || obs.length % dims !== 0 || !obs.every(Number.isFinite))
+      throw Error('Invalid ' + mode + ' observation');
+    const input = new ort.Tensor('float32', obs, [obs.length / dims, dims]);
     const { action } = await session.run({ obs: input });
     const result = action.data;
     input.dispose();
     action.dispose();
     return result;
   }
-  const ctl = new Controller(mj, m, d, c);
+  const Type = panda ? PandaController : dual ? DualController : Controller;
+  const ctl = new Type(mj, m, d, c);
   return { mj, m, d, c, ctl, actor };
 }
 

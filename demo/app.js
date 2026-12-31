@@ -1,24 +1,62 @@
 const isaac = new URLSearchParams(location.search).get('engine') === 'isaac';
 let dispatch;
 const $ = (id) => document.getElementById(id);
+const requested = new URLSearchParams(location.search).get('scene');
+const mode = !isaac && ['dual', 'desktop', 'franka'].includes(requested) ? requested : 'single';
+const dual = mode === 'dual',
+  panda = mode === 'franka',
+  desk = mode === 'desktop' || panda;
+const robot = panda ? 'Franka Panda' : dual ? 'G1-D / Dual Dex3' : 'G1-D / Dex3';
+const heading = {
+  single: 'Conveyor tracking',
+  dual: 'Bimanual lift',
+  desktop: 'Three-finger grasp',
+  franka: 'Parallel-jaw grasp',
+}[mode];
+document.title = heading + ' · DynaHOM';
+document.body.dataset.mode = mode;
+$('scenes').hidden = isaac;
+document.querySelector('[data-scene="' + mode + '"]').setAttribute('aria-current', 'page');
+document.querySelector('h1').textContent = heading;
+document.querySelector('.robot').textContent = robot;
+document.querySelector('.view-label').textContent = robot + ' · MuJoCo';
+document.querySelector('#placeholder strong').textContent = 'Loading ' + robot;
+$('replay').hidden = isaac;
+if (mode !== 'single') {
+  document.querySelector('#conveyor label').hidden = true;
+  document.querySelector('.object-row').hidden = dual;
+  if (!dual) {
+    $('conveyor').setAttribute('aria-label', 'Object launch');
+    $('start-id').setAttribute('aria-label', 'Isaac Lab object launch');
+    $('start-id').title = 'Choose an Isaac Lab launch';
+    $('speed-value').title = 'Launch speed';
+    $('setup').textContent = 'Set up object';
+    $('setup').title = 'Adjust the launch position and orientation';
+  }
+  document.querySelector('.metrics div:last-child dt').textContent = desk
+    ? 'Lift above table'
+    : 'Lift above belt';
+  if (dual) {
+    $('subject').textContent = 'Target position';
+    document.querySelector('#angle').parentNode.hidden = true;
+    $('legend').lastChild.textContent = ' Center target';
+  }
+}
 // The paper page and the standalone demo share this controller and the same API.
 if (window.parent !== window) {
   document.documentElement.classList.add('embedded');
 
   const destination = location.protocol === 'file:' ? '*' : location.origin;
-  const main = document.querySelector('main');
+  const main = $('experience');
   new ResizeObserver(() => {
     parent.postMessage(
-      { type: 'dynahom-demo-height', height: main.getBoundingClientRect().height },
+      { type: 'dynahom-demo-height', scene: mode, height: main.getBoundingClientRect().height },
       destination,
     );
   }).observe(main);
 }
 const phases = {
-  intercept: 'Intercepting parcel',
-  carry: 'Moving to tray',
-  release: 'Releasing parcel',
-  placed: 'Delivered',
+  intercept: panda ? 'Intercepting object' : 'Intercepting parcel',
   starting: 'Loading simulator',
   setup: 'Placing object',
   grasping: 'Grasping',
@@ -69,13 +107,13 @@ function allowed(command) {
     case 'adjust':
       return command.subject === 'object' ? state.editing : state.can_next;
     case 'start':
-      return state.editing || state.failed || state.placed;
+      return state.editing || state.failed;
     case 'randomize_object':
       return state.editing;
     case 'setup':
       return !state.editing;
     case 'pause':
-      return !state.editing && !state.failed && !state.placed;
+      return !state.editing && !state.failed;
     default:
       return true;
   }
@@ -87,37 +125,64 @@ function displayControls() {
   for (const action of actions) $(action).disabled = !allowed({ command: action });
   for (const id of ['next', 'setup']) $(id).hidden = editing;
   for (const id of ['start', 'randomize_object']) $(id).hidden = !editing;
-  const finished = state?.failed || state?.placed;
+  const finished = state?.failed;
   $('start').hidden = !editing && !finished;
   if (!isaac) {
-    for (const btn of document.querySelectorAll('button[data-speed]')) {
-      btn.disabled = !state?.ready;
-      if (state?.ready) btn.setAttribute('aria-pressed', String(btn.dataset.speed === state.profile));
-    }
+    $('replay').disabled = !state?.ready;
+    $('rotate-section').hidden = dual && !editing;
+    document.querySelector('.pose-inputs').classList.toggle('position-only', dual && !editing);
     if (state?.ready) {
       $('speed-value').textContent = Math.round(1000 * state.speed) + ' mm/s';
+      if (state.asset) {
+        const names = { wbottle: 'Bottle', dbottle: 'Bottle', beer: 'Beer bottle', fcan: 'Can' };
+        const label = state.label
+          .replace(/(\d+)$/, ' $1')
+          .replace(/^[a-z]+/, (key) => names[key] || key[0].toUpperCase() + key.slice(1));
+        $('asset-name').textContent = label;
+        $('asset-name').title = state.label + ' · ' + state.asset;
+        $('heading-value').textContent = 'Heading ' + Math.round(state.heading) + '°';
+      }
       $('reset-source').textContent =
-        state.profile === '0' ? 'Stationary test' : state.edited ? 'Edited pose' : 'Isaac Lab reset';
+        state.profile === '0'
+          ? 'Stationary test'
+          : state.edited
+            ? 'Edited pose'
+            : desk
+              ? 'DOM reset'
+              : 'Isaac Lab reset';
       const select = $('start-id');
-      select.disabled = select.hidden = state.profile === '0';
-      if (!select.options.length) {
-        for (let id = 0; id < state.reset_count; id++)
-          select.add(new Option(String(id + 1).padStart(3, '0'), String(id)));
+      select.disabled = select.hidden = mode === 'single' && state.profile === '0';
+      const listKey = state.reset_ids ? state.profile : 'all';
+      if (!select.hidden && select.dataset.list !== listKey) {
+        const items = document.createDocumentFragment();
+        for (const id of state.reset_ids ?? Array.from({ length: state.reset_count }, (_, i) => i))
+          items.append(new Option(String(id + 1).padStart(desk ? 4 : 3, '0'), String(id)));
+        select.replaceChildren(items);
+        select.dataset.list = listKey;
+        delete select.dataset.active;
       }
       if (!select.hidden && select.dataset.active !== String(state.reset_id)) {
         select.value = select.dataset.active = String(state.reset_id);
       }
     }
-    $('automatic').disabled = !state?.ready || Boolean(state?.travel && !finished);
+    $('automatic').disabled = !state?.ready;
   }
-  $('start-label').textContent = state?.placed ? 'Run again' : state?.failed ? 'Retry grasp' : 'Start grasp';
+  $('start-label').textContent = state?.failed ? 'Retry grasp' : 'Start grasp';
   $('next').hidden = editing || Boolean(finished);
-  $('subject').textContent = editing ? 'Parcel start pose' : 'Target pose';
+  $('subject').textContent = editing
+    ? desk
+      ? 'Object start pose'
+      : 'Parcel start pose'
+    : dual
+      ? 'Target position'
+      : 'Target pose';
   $('pause-label').textContent = state?.phase === 'paused' ? 'Resume' : 'Pause';
   $('axes').setAttribute('aria-pressed', String(Boolean(state?.axes_visible)));
-  $('legend').hidden = editing || Boolean(finished) || state?.phase === 'release';
+  $('legend').hidden = state?.goal_hidden || editing || Boolean(finished);
   for (const { axis, group, name, directions, unit, buttons } of rows) {
-    group.hidden = editing && axis === 'z';
+    group.hidden =
+      (editing && (axis === 'z' || (mode !== 'single' && !directions && axis !== 'yaw'))) ||
+      (dual && !editing && !directions);
     const degrees = editing && axis !== 'yaw' ? 90 : 15;
     unit.textContent = directions ? '' : degrees + '°';
     buttons.forEach((button, index) => {
@@ -143,20 +208,14 @@ function renderState() {
   $('grasp').textContent = !state.ready
     ? '—'
     : state.editing
-      ? isaac
+      ? isaac || desk
         ? 'On table'
         : 'On belt'
-      : state.placed
-        ? 'In tray'
-        : state.phase === 'release'
-          ? 'Releasing'
-          : state.failed
-            ? state.holding
-              ? 'Holding'
-              : 'Missed'
-            : state.holding
-              ? 'Holding'
-              : 'Acquiring';
+      : state.holding
+        ? 'Holding'
+        : state.failed
+          ? 'Missed'
+          : 'Acquiring';
   document.querySelector('.status').dataset.phase = state.phase;
   displayControls();
 }
@@ -214,9 +273,7 @@ function adjust(axis, direction, subject = state?.editing ? 'object' : 'goal') {
 
 $('conveyor').hidden = isaac;
 if (!isaac) {
-  for (const btn of document.querySelectorAll('button[data-speed]')) {
-    btn.addEventListener('click', () => send({ command: 'speed', value: btn.dataset.speed }));
-  }
+  $('replay').addEventListener('click', () => send({ command: 'replay' }));
   $('start-id').addEventListener('change', (e) => send({ command: 'sample', value: Number(e.target.value) }));
   $('automatic').addEventListener('change', (e) => send({ command: 'auto', value: e.target.checked }));
 }
@@ -270,13 +327,17 @@ if (location.protocol === 'file:') {
   document.querySelector('#placeholder strong').textContent = 'Connect to Isaac Lab';
   poll();
 } else {
-  import('./mj/browser.js')
+  import('./mj/browser.js?rev=2')
     .then(({ openSimulator }) => {
-      dispatch = openSimulator((next) => {
-        if (state?.auto !== next.auto || next.travel) $('automatic').checked = next.auto;
-        state = next;
-        renderState();
-      }, unavailable);
+      dispatch = openSimulator(
+        (next) => {
+          if (state?.auto !== next.auto) $('automatic').checked = next.auto;
+          state = next;
+          renderState();
+        },
+        unavailable,
+        mode,
+      );
     })
     .catch((e) => unavailable(e.message));
 }
